@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14172c">
+<meta name="description" content="紫雲巖糖果雨互動裝置的設計紀錄。操作可拆卸的散裝投糖機構，探索重力落料、水平六格盤與雙路控制。">
+<title>紫雲巖糖果雨｜互動機構與開發紀錄</title>
+<style>
+:root{color-scheme:light;--paper:#f6f3ec;--ink:#202235;--sub:#55576a;--line:#d8d3c8;--blue:#14172c;--orange:#e9a951;--violet:#4a3582;--white:#fffdf8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,a,summary{touch-action:manipulation}a{color:inherit;text-underline-offset:4px}button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.47;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ad71ed;outline-offset:3px}
+.wrap{width:min(1250px,calc(100% - 72px));margin:auto}.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:64px}.brand{font-weight:820;text-decoration:none;display:flex;align-items:center;gap:10px}.brand-mark{width:18px;height:18px;background:var(--violet);border-radius:50%;border:5px solid #e1d8f4}.top nav{display:flex;gap:22px;font-size:.87rem}.top nav a{text-decoration:none;color:var(--sub)}.top nav a:hover{text-decoration:underline}
+.hero{padding:44px 0 29px;display:flex;align-items:flex-end;justify-content:space-between;gap:26px}.eyebrow,.stage-title,.kicker{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.eyebrow,.kicker{color:var(--violet)}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.6rem,6vw,5.4rem);letter-spacing:-.065em;line-height:1.07;margin:8px 0 12px;font-weight:880}h2{font-size:clamp(1.85rem,4vw,3.1rem);letter-spacing:-.045em;line-height:1.18}h3{line-height:1.35}.intro{color:var(--sub);max-width:45em}.tag{border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap;font-size:.77rem;color:var(--sub);margin-bottom:7px}.tag::before{content:"";display:inline-block;background:#986521;width:7px;height:7px;margin-right:7px;border-radius:100%}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) 325px;background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 12px 34px #26233c0c}.stage{background:radial-gradient(ellipse at 54% 47%,#282645,#14172c 70%);color:#faf6ff;position:relative;display:flex;flex-direction:column;min-width:0}.stage-header,.stage-footer{padding:16px 22px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}.stage-header{border-bottom:1px solid #ffffff1c}.stage-footer{margin-top:auto;border-top:1px solid #ffffff1b;justify-content:flex-start;flex-wrap:wrap;color:#d2cce5;font-size:.73rem}.stage-footer span{display:inline-flex;align-items:center;gap:7px}.stage-footer i{width:8px;height:8px;border-radius:50%;background:var(--swatch)}.view{display:flex;background:#ffffff0d;border:1px solid #ffffff27;border-radius:8px;padding:3px}.view button{border:0;border-radius:5px;background:transparent;color:#ddd6f5;font-size:.75rem;padding:4px 9px;white-space:nowrap}.view button[aria-pressed=true]{color:#fff;background:#514471}.stage canvas{width:100%;height:auto;display:block;aspect-ratio:780/535}.stage-title{color:#e1daf2;letter-spacing:.09em}.loop{color:#e7b66c}
+.panel{padding:21px;display:flex;flex-direction:column;gap:15px}.panel h2{font-size:1.25rem;letter-spacing:0}.module-state{font-size:.84rem;color:var(--violet);font-weight:720;min-height:2.6em}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.readouts div{background:#f0ebf6;padding:8px 7px 7px;border-radius:8px;text-align:center}.readouts b{display:block;font-size:1.22rem;line-height:1.3;font-variant-numeric:tabular-nums}.readouts span{font-size:.69rem;color:#57506d}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{border:1px solid #d8d0e4;border-radius:8px;color:var(--ink);background:var(--white);padding:9px 6px;font-size:.84rem;min-height:43px;font-weight:700}.actions button:hover:enabled{background:#eee7f7}.actions .primary{background:var(--violet);color:white;border-color:var(--violet)}.actions .primary:hover:enabled{background:#3b286d}.actions .stop{color:#992b42}.controls{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:9px;font-size:.82rem}.row{display:flex;justify-content:space-between;align-items:center;gap:9px}.row select{max-width:159px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--ink);padding:3px 7px}.row input[type=checkbox]{accent-color:var(--violet);width:17px;height:17px;margin:2px}.caption{font-size:.74rem;color:var(--sub);line-height:1.5}.latest{height:37px;margin-top:10px;color:var(--sub);font-size:.86rem}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:25px 0 65px}.facts div{padding:16px 16px 16px 19px;border-right:1px solid var(--line)}.facts div:first-child{padding-left:0}.facts div:last-child{border-right:0}.facts b{font-size:1.65rem;display:block;line-height:1.3;letter-spacing:-.045em}.facts span{font-size:.8rem;color:var(--sub)}.section{margin:0 0 57px;scroll-margin-top:20px}.section h2{margin:7px 0 20px}.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.timeline{padding:0;margin:0;list-style:none;border-top:1px solid var(--line)}.timeline li{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:87px 1fr;gap:13px}.timeline small{font-size:.76rem;color:var(--violet);font-weight:800;padding-top:1px}.timeline p,.limitation p,.sources{font-size:.9rem;color:var(--sub);margin-top:5px}
+figure{margin:0}.archive-card{border:1px solid var(--line);background:var(--white);border-radius:13px;overflow:hidden;margin-bottom:12px}.archive-card img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#efeae0}.archive-card figcaption{padding:12px 15px;font-size:.8rem;color:var(--sub)}.archive-card strong{color:var(--ink)}.limitation{display:grid;grid-template-columns:1fr 1fr;gap:15px}.limitation article{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:18px}.sources{margin-top:18px}.foot{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--sub);font-size:.8rem}.foot .wrap{display:flex;justify-content:space-between;gap:15px}
+@media(max-width:900px){.wrap{width:calc(100% - 36px)}.workbench{grid-template-columns:minmax(0,1fr) 279px}.panel{padding:15px;gap:12px}.hero{padding-top:32px}.stage-header,.stage-footer{padding:12px}.facts{margin-bottom:48px}}
+@media(max-width:690px){.wrap{width:calc(100% - 28px)}.hero{display:block;padding:26px 0 21px}.tag{display:inline-block;margin:12px 0 0}.workbench{grid-template-columns:1fr}.stage-header,.stage-footer{padding:10px 12px}.stage-footer{gap:9px}.top nav{gap:11px}.top .wrap{min-height:51px}.brand,.top nav{font-size:.77rem}.facts{grid-template-columns:1fr 1fr;margin-bottom:40px}.facts div,.facts div:first-child{padding:10px}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}.record,.limitation{grid-template-columns:1fr}.timeline li{grid-template-columns:70px 1fr}.latest{height:auto;min-height:2.8em}.section{margin-bottom:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="wrap">
+<a class="brand" href="#top"><i class="brand-mark" aria-hidden="true"></i>紫雲巖糖果雨</a>
+<nav aria-label="頁面導覽"><a href="#simulation">互動模型</a><a href="#record">開發紀錄</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="page-title">
+<div><p class="eyebrow">互動裝置設計 · 工程開發紀錄</p>
+<h1 id="page-title">紫雲巖糖果雨</h1>
+<p class="intro">把散裝糖包倒進童子手中的葫蘆花燈。六格轉盤接糖，固定遮罩隔開出口，整組機構可從底部抽出補料。</p></div>
+<p class="tag">設計留存 · 未施作</p>
+</section>
+<section id="simulation" class="workbench" aria-label="投糖機構互動模擬">
+<div class="stage">
+<div class="stage-header"><p class="stage-title"><span class="loop">●</span> 投糖機構模擬</p>
+<div class="view" aria-label="模型視角"><button id="iso" aria-pressed="true">立體剖視</button><button id="plan" aria-pressed="false">轉盤俯視</button></div></div>
+<canvas id="scene" width="780" height="535" role="img" aria-label="葫蘆中的散裝料倉、水平六格轉盤、固定遮罩、下方出口和偏置馬達的剖面。切換視角可查看轉盤六格。">瀏覽器需要支援 Canvas 才能繪製機構。</canvas>
+<div class="stage-footer"><span><i style="--swatch:#f4ba66"></i>糖包</span><span><i style="--swatch:#83caf3"></i>六格轉盤</span><span><i style="--swatch:#b3a0f6"></i>固定遮罩</span><span><i style="--swatch:#73d5bc"></i>出口</span></div>
+</div>
+<div class="panel">
+<div><h2>操作台</h2><p class="module-state" id="state" aria-live="polite">已鎖定，可以投糖</p></div>
+<div class="readouts" aria-label="模擬計數"><div><b id="stock">30</b><span>料倉剩餘</span></div><div><b id="loaded">0</b><span>轉盤內</span></div><div><b id="delivered">0</b><span>已落下</span></div></div>
+<div class="actions"><button id="single" class="primary">單次投放</button><button id="batch">連投三格</button><button id="stop" class="stop">停止</button><button id="rearm">復歸</button><button id="service">解鎖下抽</button><button id="refill">補料 ＋12</button></div>
+<div class="controls">
+<label class="row">控制來源 <select id="source"><option value="wired">有線操作盒</option><option value="wifi">本機 Wi-Fi</option></select></label>
+<label class="row">每格轉動時間 <select id="speed"><option value="0.95">一般 · 0.95 秒</option><option value="1.55">慢速 · 1.55 秒</option><option value="0.62">快速 · 0.62 秒</option></select></label>
+<label class="row">裝上選配導流嘴 <input type="checkbox" id="guide"></label>
+<div class="row"><span>初始料倉 30 包</span><button id="reset" style="border:0;background:transparent;color:var(--violet);text-decoration:underline;padding:4px 0">重置模擬</button></div>
+<p class="caption">解鎖下抽後可補料。控制來源、轉速及落下包數皆為網頁模擬。</p>
+</div></div>
+</section>
+<p class="latest" id="activity" role="status">就緒。按「單次投放」觀察有蓋的輪格如何把糖包送到出口。</p>
+<div class="facts" aria-label="底抽設計尺寸">
+<div><b>Ø168 mm</b><span>水平六格轉盤</span></div>
+<div><b>2.20 L</b><span>剛性散裝料倉淨容積</span></div>
+<div><b>Ø186 mm</b><span>葫蘆底部檢修口</span></div>
+<div><b>30° / 151 mm</b><span>外鎖圈旋轉角度 / 最少下抽行程</span></div>
+</div>
+<section id="record" class="section"><p class="kicker">設計演進</p><h2>從山體分料機到葫蘆底抽匣</h2>
+<div class="record"><ol class="timeline">
+<li><small>方案比較</small><div><h3>山體內的獨立分料主機</h3><p>原案規劃從約 3.5 m 高投放，低處用收集槽接糖。以 600 × 600 × 600 mm 暫定包絡比較 Ø300 與 Ø230 mm 六格水車，選 B230 深化。市售 PP／HDPE 收納箱搭配可替換轉接框，主機負載由支架承擔。</p></div></li>
+<li><small>葫蘆量測</small><div><h3>把機構移到童子手中</h3><p>由正、側視圖的 500 mm 網格校正輪廓，估得葫蘆外形約 315 mm 寬、329 mm 深。再建立低多邊形童子、葫蘆外殼與檢修開口，試排山後補料、控制及本體內藏的可能性。</p></div></li>
+<li><small>料倉試排</small><div><h3>從雙槽預裝改成散裝</h3><p>雙槽須逐包堆放。其後試排扭蛋式散裝料斗、立式水車及水平輪格，最後採水平六等分，出料固定站加罩，其餘區域持續接料。輪心導料錐與遮罩斜頂把糖包導離死角。</p></div></li>
+<li><small>底抽結構</small><div><h3>用容量換取完整抽取</h3><p>約 5.27 L 的貼形料倉太寬，改用約 2.20 L 的剛性圓筒。料倉、輪盤、底板、出口與承托框一起下抽。轉的是外鎖圈，出口方向維持對位。到場再加裝選配導流嘴。</p></div></li>
+<li><small>雙路控制</small><div><h3>下方偏置驅動，遠端可操作</h3><p>出口旁配置偏置 N20 和 18/56 齒傳動，軸承獨立承載，霍爾感測做分度與原點回授。控制設計採 ESP32-S3，支援 10–20 m 有線操作盒和本機 Wi-Fi。急停、護蓋互鎖和設備二次防墜納入規劃。</p></div></li>
+</ol>
+<div>
+<figure class="archive-card"><a href="assets/bottom-cassette.jpg"><img loading="lazy" src="assets/bottom-cassette.jpg" alt="底抽投糖匣的剖視、輪格俯視與補料拆卸構想" width="1440" height="960"></a><figcaption><strong>設計示意</strong>　整匣、固定出料站和旋轉卡口的構想。</figcaption></figure>
+<figure class="archive-card"><a href="assets/cad-extraction.jpg"><img loading="lazy" src="assets/cad-extraction.jpg" alt="FreeCAD 底抽整匣的抽取檢查圖" width="1440" height="976"></a><figcaption><strong>FreeCAD 檢查圖</strong>　維修口、旋轉外鎖圈與抽取行程。</figcaption></figure>
+<figure class="archive-card"><a href="assets/wired-wifi.jpg"><img loading="lazy" src="assets/wired-wifi.jpg" alt="有線操作盒、Wi-Fi、出料和驅動配置設計圖" width="1500" height="1016"></a><figcaption><strong>電控規劃圖</strong>　機側電控、遠端有線操作與 Wi-Fi。</figcaption></figure>
+</div></div></section>
+<section class="section" aria-labelledby="limits"><p class="kicker">驗證狀態</p><h2 id="limits">模擬、CAD 與實物測試</h2>
+<div class="limitation">
+<article><h3>網頁的物理模型</h3><p>以重力積分糖包下落，用輪格角度、固定遮罩與出料窗口決定接料和放料。散裝入格時間用固定亂數種子，輪格包數上限為演示參數。重置會恢復初始料量與亂數序列。</p><p>袋間摩擦、堆疊、包裝變形、卡糖與馬達負載尚未建模。畫面包數只能用來觀察機構時序。</p></article>
+<article><h3>CAD 的檢查範圍</h3><p>FreeCAD 以鎖圈每 1°、垂直下抽每 2 mm 取樣檢查幾何干涉。偏置馬達包絡與落糖管最短距離約 1.08 mm。葫蘆尺寸來自圖面估算。</p><p>原案停在 CAD 與採購規劃。實際花燈骨架、滿載強度、防墜、糖包出料率與現場控制仍待實物驗證。</p></article>
+</div>
+<p class="sources">一套樣機原估 NT$6,300–7,000（可裁線）或 NT$7,900–8,600（整捲）。估算含投糖模組、電控、線材、PETG 與未報價零件的預留。花燈、現場承重架及施工另計。</p>
+<p class="sources"><a href="assets/design-record.zip" download>下載原始需求、CAD 與電控規劃（ZIP）</a></p>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>紫雲巖糖果雨 · 2026 設計留存</span><a href="#top">回到頁首 ↑</a></div></footer>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const wheelStep = Math.PI / 3;
+const twoPi = Math.PI * 2;
+const gravity = 9810; // mm/s²
+const outlet = Math.PI / 4;
+const chamberLimit = 3;
+const stockLimit = 48;
+const initialStock = 30;
+const dt = 1 / 120;
+const canvas = byId("scene");
+const ctx = canvas.getContext("2d");
+const controls = Object.fromEntries(["iso","plan","stock","loaded","delivered","state","activity","single","batch","stop","rearm","service","refill","source","speed","guide","reset"].map(id => [id, byId(id)]));
+const colors = ["#f5bd68","#ec8a86","#bda2f7","#86d4b6","#f0a254"];
+let view = "iso";
+let sim;
+
+function reset() {
+  sim = {
+    supply: initialStock, delivered: 0, angle: outlet, nextIndex: 1, queue: 0, settled: 0,
+    chambers: Array.from({length:6}, () => []), falling: [], exit: [],
+    mode:"ready", serviceTime:0, travel:0, collar:30, elapsed:0, feedWait:0.05, seed:473081,
+    rate:wheelStep / Number(controls.speed.value), spins:0, cycleStart:0
+  };
+  note("就緒。按「單次投放」觀察輪格轉入固定出料站。");
+  updateUI();
+}
+
+const norm = a => Math.atan2(Math.sin(a), Math.cos(a));
+const clamp = (value, lower, upper) => Math.max(lower, Math.min(upper, value));
+const localAngle = (index, fraction=0) => sim.angle - index * wheelStep + fraction;
+const at = (radius, angle, z=0) => [radius*Math.cos(angle), radius*Math.sin(angle), z];
+const insideCanopy = angle => Math.abs(norm(angle - outlet)) < wheelStep / 2 + 0.04;
+function random() {
+  sim.seed = (Math.imul(sim.seed, 1664525) + 1013904223) >>> 0;
+  return sim.seed / 4294967296;
+}
+function note(message) { controls.activity.textContent = message; }
+function setText(el, text) { if (el.textContent !== String(text)) el.textContent = text; }
+function updateUI() {
+  const ready = sim.mode === "ready", open = sim.mode === "open";
+  const wired = controls.source.value === "wired";
+  const states = {ready:"已鎖定，可以投糖",moving:"分度投糖中",stopped:"已停止，等待有線復歸",homing:"復歸中，正在對位",opening:"旋轉卡口，整匣下抽",open:"整匣已抽出，可以補料",closing:"上推整匣並鎖定卡口"};
+  setText(controls.state, states[sim.mode]);
+  setText(controls.stock, sim.supply + sim.falling.length);
+  setText(controls.loaded, sim.chambers.reduce((sum, chamber) => sum + chamber.length, 0));
+  setText(controls.delivered, sim.delivered);
+  controls.single.disabled = controls.batch.disabled = !ready;
+  controls.stop.disabled = wired ? !["ready","moving","homing"].includes(sim.mode) : sim.mode !== "moving";
+  setText(controls.stop, wired ? "停止" : "取消");
+  controls.rearm.disabled = sim.mode !== "stopped" || !wired;
+  controls.service.disabled = !(ready || open || sim.mode === "stopped");
+  setText(controls.service, open ? "裝回並鎖定" : "解鎖下抽");
+  controls.refill.disabled = !open || sim.supply + sim.falling.length >= stockLimit;
+  controls.speed.disabled = sim.mode === "moving" || sim.mode === "homing";
+}
+function startSpin(count) {
+  if (sim.mode !== "ready") return;
+  sim.mode = "moving";
+  sim.queue = count;
+  sim.cycleStart = sim.spins;
+  sim.rate = wheelStep / Number(controls.speed.value);
+  note(`${controls.source.value === "wired" ? "有線操作盒" : "本機 Wi-Fi"}送出指令，目標 ${count} 格。`);
+  updateUI();
+}
+function service() {
+  if (sim.mode === "open") sim.mode = "closing";
+  else if (sim.mode === "ready" || sim.mode === "stopped") {
+    sim.beforeService = sim.mode;
+    sim.mode = "opening";
+  } else return;
+  sim.serviceTime = 0;
+  note(sim.mode === "opening" ? "外鎖圈反轉 30°，料倉與傳動總成一起下移。" : "上推整匣，外鎖圈旋轉 30° 到位。");
+  updateUI();
+}
+function feed() {
+  if (!sim.supply) return;
+  const eligible = sim.chambers.flatMap((chamber,index) =>
+    chamber.length + sim.falling.filter(bag => bag.index === index).length < chamberLimit &&
+    !insideCanopy(localAngle(index)) ? [index] : []);
+  if (!eligible.length) return;
+  const index = eligible[Math.floor(random()*eligible.length)];
+  sim.supply--;
+  sim.falling.push({index, z:63 + random()*37, vz:0, radius:44 + random()*19,
+    delta:(random()-.5)*.20, color:colors[Math.floor(random()*colors.length)]});
+}
+function release(index) {
+  const chamber = sim.chambers[index];
+  sim.chambers[index] = [];
+  chamber.forEach((bag, i) => {
+    const guide = controls.guide.checked;
+    sim.exit.push({...bag, start:at(bag.radius,outlet+bag.delta,2), z:2, vz:0, angle:outlet,
+      wait:i*.075, guide, taken:false});
+  });
+  sim.spins += chamber.length;
+}
+function stepPhysics() {
+  sim.elapsed += dt;
+  if (sim.mode === "opening" || sim.mode === "closing") {
+    sim.serviceTime += dt;
+    const opening = sim.mode === "opening";
+    const phase = opening ? sim.serviceTime : 1.4-sim.serviceTime;
+    sim.collar = 30 * (1-clamp(phase/.4,0,1));
+    sim.travel = 151 * clamp((phase-.4)/1,0,1);
+    if (sim.serviceTime >= 1.4) {
+      sim.mode = opening ? "open" : sim.beforeService;
+      note(opening ? "已下移 151 mm。取出後從料倉上方散倒補料。" : "整匣已裝回，卡口到位。");
+    }
+  }
+  if (sim.mode === "moving" || sim.mode === "homing") {
+    const target = outlet + sim.nextIndex * wheelStep;
+    sim.angle = Math.min(target, sim.angle + sim.rate * dt);
+    if (sim.angle >= target - 1e-8) {
+      release(sim.nextIndex % 6);
+      sim.nextIndex++;
+      if (sim.mode === "homing") {
+        sim.mode = "ready";
+        note("已對準下一個分度位置，可以操作。");
+      } else if (--sim.queue === 0) {
+        sim.mode = "ready";
+        note(`分度完成，本次有 ${sim.spins - sim.cycleStart} 包進入出口。`);
+      }
+    }
+  }
+  if (sim.mode === "moving" || sim.mode === "ready" || sim.mode === "homing") {
+    sim.feedWait -= dt;
+    if (sim.feedWait <= 0) {
+      feed();
+      sim.feedWait = .10 + random()*.19;
+    }
+  }
+  if (sim.mode !== "open" && sim.mode !== "opening" && sim.mode !== "closing") {
+    sim.falling = sim.falling.filter(bag => {
+      bag.vz -= gravity * dt;
+      bag.z += bag.vz * dt;
+      if (bag.z > 5) return true;
+      if (insideCanopy(localAngle(bag.index,bag.delta))) sim.supply++;
+      else sim.chambers[bag.index].push({...bag,z:5+6*sim.chambers[bag.index].length});
+      return false;
+    });
+  }
+  sim.exit = sim.exit.filter(bag => {
+    bag.wait -= dt;
+    if (bag.wait > 0) return true;
+    bag.vz -= gravity * dt;
+    bag.z += bag.vz * dt;
+    if (bag.z < -88 && !bag.taken) { sim.delivered++; bag.taken = true; }
+    return bag.z > -122;
+  });
+}
+
+controls.single.onclick = () => startSpin(1);
+controls.batch.onclick = () => startSpin(3);
+controls.stop.onclick = () => {
+  const wired = controls.source.value === "wired";
+  if (wired && ["ready","moving","homing"].includes(sim.mode)) {
+    sim.mode = "stopped";
+    sim.queue = 0;
+    note("有線停止。轉盤停在當前角度，已離盤的糖包繼續落下。");
+  } else if (!wired && sim.mode === "moving") {
+    sim.queue = 1;
+    note("Wi-Fi 取消。完成當前分度後，取消後續格數。");
+  }
+  updateUI();
+};
+controls.rearm.onclick = () => {
+  if (sim.mode !== "stopped" || controls.source.value !== "wired") return;
+  const lastIndex = sim.nextIndex - 1;
+  if (Math.abs(sim.angle - (outlet+lastIndex*wheelStep)) < 1e-8) {
+    sim.mode = "ready";
+    note("已在分度位置，停止狀態已解除。");
+  } else {
+    sim.mode = "homing";
+    sim.rate = wheelStep/1.55;
+    note("低速對齊下一個分度位置。");
+  }
+  updateUI();
+};
+controls.source.onchange = updateUI;
+controls.service.onclick = service;
+controls.refill.onclick = () => {
+  if (sim.mode !== "open") return;
+  const added = Math.min(12,stockLimit-sim.supply-sim.falling.length);
+  sim.supply += added;
+  note(`已從上方倒入 ${added} 包模擬糖包。裝回整匣後才能投放。`);
+  updateUI();
+};
+controls.reset.onclick = reset;
+for (const mode of ["iso","plan"]) controls[mode].onclick = () => {
+  view = mode;
+  for (const name of ["iso","plan"]) controls[name].setAttribute("aria-pressed", String(view===name));
+};
+
+let project;
+let compact = canvas.clientWidth < 520;
+new ResizeObserver(() => { compact = canvas.clientWidth < 520; }).observe(canvas);
+function path(points, fill, edge, width=1, close=true) {
+  if (!points.length) return;
+  ctx.beginPath();
+  points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  if (close) ctx.closePath();
+  if (fill) { ctx.fillStyle=fill; ctx.fill(); }
+  if (edge) { ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke(); }
+}
+const poly = (points,fill,edge,width,close) => path(points.map(project),fill,edge,width,close);
+function arc(radius,z,start=0,end=twoPi) {
+  const count = Math.max(3,Math.ceil((end-start)/.11));
+  return Array.from({length:count+1},(_,i) => at(radius,start+(end-start)*i/count,z));
+}
+function ring(radius,z,stroke,width=1) { poly(arc(radius,z),null,stroke,width,false); }
+function sector(inner,outer,z,start,end,fill,stroke) {
+  poly([...arc(outer,z,start,end),...arc(inner,z,start,end).reverse()],fill,stroke);
+}
+function band(radius,low,high,start,end,fill,stroke) {
+  poly([...arc(radius,low,start,end),...arc(radius,high,start,end).reverse()],fill,stroke);
+}
+function box(x,y,z,width,depth,height,faces) {
+  const a=[x,y,z], b=[x+width,y,z], c=[x+width,y+depth,z], d=[x,y+depth,z];
+  const e=[x,y,z+height], f=[x+width,y,z+height], g=[x+width,y+depth,z+height], h=[x,y+depth,z+height];
+  poly([d,c,g,h],faces[1],faces[3]);
+  poly([b,c,g,f],faces[2],faces[3]);
+  poly([e,f,g,h],faces[0],faces[3]);
+}
+function label(name,world,x,y) {
+  const pt=project(world);
+  const start=x < pt[0];
+  const rail=start ? x+108 : x-12;
+  path([pt,[rail,y-4],[start?x:rail+7,y-4]],null,"#b4a5d287",1,false);
+  const labelSize = compact ? 21 : 15;
+  ctx.fillStyle="#ded3f3"; ctx.font=`600 ${labelSize}px system-ui,sans-serif`;
+  ctx.fillText(name,x,y-11);
+  ctx.beginPath();ctx.arc(...pt,2.7,0,twoPi);ctx.fill();
+}
+function textAt(value,x,y,color="#c1b5de",font="500 13px system-ui,sans-serif") {
+  ctx.fillStyle=color; ctx.font=font; ctx.fillText(value,x,y);
+}
+function packet(world,angle,color,size=1) {
+  const [x,y,z]=world;
+  const u=[Math.cos(angle),Math.sin(angle)];
+  const v=[-u[1],u[0]];
+  const dimensions=[[-10,-5],[9,-5],[11,-2],[11,3],[8,6],[-10,6],[-12,3],[-12,-2]];
+  poly(dimensions.map(([a,b])=>[x+(a*u[0]+b*v[0])*size,y+(a*u[1]+b*v[1])*size,z]),color,"#2b203075",1);
+  poly([[-7,1],[6,1]].map(([a,b])=>[x+(a*u[0]+b*v[0])*size,y+(a*u[1]+b*v[1])*size,z+.15]),null,"#fff8dd77",1,false);
+}
+function drawGourd() {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(328,17); ctx.bezierCurveTo(286,23,267,56,279,89);
+  ctx.bezierCurveTo(296,124,282,139,250,163); ctx.bezierCurveTo(174,212,175,316,245,363);
+  ctx.bezierCurveTo(313,409,467,409,535,363); ctx.bezierCurveTo(605,316,606,212,530,163);
+  ctx.bezierCurveTo(498,139,484,124,501,89); ctx.bezierCurveTo(513,56,494,23,452,17);
+  ctx.bezierCurveTo(410,4,370,30,328,17); ctx.closePath();
+  ctx.fillStyle="#ad79e212"; ctx.fill();
+  ctx.lineWidth=1.5;ctx.setLineDash([7,7]);ctx.strokeStyle="#b58fdc52";ctx.stroke();
+  ctx.restore();
+}
+function drawHopper() {
+  band(86,28,134,Math.PI,twoPi,"#8965c32a","#bd9bf44e");
+  ring(86,134,"#c3a7ff8c",1.25);
+  ring(83,134,"#c3a7ff48");
+  for (let i=0; i<Math.min(sim.supply,38); i++) {
+    const a = i*2.39996, r = Math.min(76,24+Math.sqrt(i)*7.8);
+    const z = 38 + Math.floor(i/7)*8 + (i%4)*2;
+    packet(at(r,a,z), a+.75, colors[i%colors.length]+"ba", 1.00);
+  }
+}
+function drawCone(z) {
+  for (let a=0; a<twoPi-.01; a+=Math.PI/8) {
+    poly([at(21,a,z),at(21,a+Math.PI/8,z),[0,0,z+28]],a<Math.PI?"#aaa0df":"#7265a6","#a69cdb");
+  }
+}
+function drawHood() {
+  sector(16,82,29,outlet-wheelStep/2,outlet+wheelStep/2,"#ab91ebdc","#d3baff");
+  const ridge=[at(23,outlet,38),at(81,outlet,48)];
+  for (const side of [-1,1]) poly([at(16,outlet+side*wheelStep/2,29),at(82,outlet+side*wheelStep/2,29),
+    at(82,outlet,30),ridge[1],ridge[0]],side<0?"#b398ed":"#8164ba","#bfaaeb");
+}
+function drawDrive() {
+  box(-39,-12,-45,25,24,36,["#99a4c8","#556185","#424d72","#adb8d7"]);
+  box(-46,-8,-42,7,16,29,["#ccae73","#8d6838","#67503a","#cbac74"]);
+  ring(18,-8,"#f0b468",2);
+  ring(5.5,-8,"#ebc081",2);
+  for (let i=0;i<28;i++) {
+    const a=sim.angle+i*twoPi/28;
+    poly([at(17.3,a,-8),at(20,a,-8)],null,"#d49e61",1,false);
+  }
+  box(-70,19,-31,37,25,13,["#57998d","#296c62","#1a443e","#85c4b9"]);
+  box(-62,23,-18,19,12,2,["#374a5d","#28364e","#263349","#79a3a1"]);
+  for(let i=0;i<6;i++) poly([[-67+i*5,42,-17],[-67+i*5,46,-17]],null,"#dec182",1.7,false);
+}
+function drawOutlet() {
+  const ray=outlet;
+  sector(18,80,-5,ray-.34,ray+.34,"#2e746e","#8ad7c3");
+  poly([at(73,ray-.32,-5),at(73,ray+.32,-5),at(67,ray+.25,-48),at(67,ray-.25,-48)],"#2c8a7eaa","#7ccebc");
+  if (controls.guide.checked) poly([at(67,ray-.25,-48),at(67,ray+.25,-48),at(99,ray+.24,-68),at(99,ray-.24,-68)],"#69c1a6ac","#a6e9cc",1.2);
+}
+function drawRotor(top) {
+  for(let i=0;i<6;i++){
+    const a=localAngle(i);
+    const selected=Math.abs(norm(a-outlet)) < wheelStep/2;
+    sector(15,84,0,a-wheelStep*.5+.016,a+wheelStep*.5-.016,selected?"#30716f":"#3876a0","#84c9f4");
+    if (!top){
+      const wall=a-wheelStep/2;
+      poly([at(14,wall,0),at(84,wall,0),at(84,wall,24),at(14,wall,24)],"#527eab82","#9ed1f2");
+    }
+    for (const bag of sim.chambers[i]) packet(at(bag.radius,a+bag.delta,top?2:bag.z),a+Math.PI/3,bag.color);
+    if(top){
+      const [x,y]=project(at(70,a,0));
+      textAt(String(i+1),x-4,y+5,"#f0f1ff","700 14px system-ui");
+    }
+  }
+  ring(84,top?0:24,"#8dc7e9",1.5);
+}
+function isoScene() {
+  const removal=sim.travel/151;
+  const zoom=1-0.29*removal;
+  const height=324 - 117*removal;
+  const scale=2.03*zoom;
+  const frame=([x,y,z])=>[390+scale*(x*.85-y*.52),height+scale*(x*.24+y*.39-z*.86)];
+  project=frame;
+  ctx.save();
+  ctx.globalAlpha = 1-.45*removal;
+  ctx.translate(0,-21*removal);
+  ctx.scale(1,1-.38*removal);
+  drawGourd();
+  ctx.restore();
+  band(102,-17,-8,0,twoPi,"#6c57a52b","#b9a7de83");
+  project=([x,y,z])=>frame([x,y,z-sim.travel]);
+  band(92,-29,-20,0,twoPi,"#8465bd","#c4a7ef");
+  for(let i=0;i<3;i++) {
+    const a=i*twoPi/3+sim.collar*Math.PI/180;
+    sector(88,99,-21,a-.075,a+.075,"#deb1ff","#ffe0fe");
+  }
+  drawDrive();
+  drawOutlet();
+  drawHopper();
+  drawRotor(false);
+  drawCone(25); drawHood();
+  for(const bag of sim.falling) {
+    const a=localAngle(bag.index,bag.delta);
+    packet(at(bag.radius,a,bag.z),a+.5,bag.color);
+  }
+  band(86,28,134,0,Math.PI,"#ad8ee219","#d6b6ff51");
+  for(const bag of sim.exit) {
+    if(bag.wait>0) continue;
+    const drift=bag.guide?clamp((-bag.z-43)*.59,0,45):0;
+    const [x,y]=bag.start;
+    packet([x+Math.cos(outlet)*drift,y+Math.sin(outlet)*drift,bag.z],outlet+bag.z/24,bag.color);
+  }
+  if (sim.travel < 7) {
+    label("散裝料倉",at(82,3.4,104),73,96);
+    label("六格轉盤",at(82,2.94,17),62,279);
+    label("輪心導料錐",[0,0,51],594,159);
+    label("固定出料罩",at(69,outlet,45),621,273);
+    label("N20 ＋ 電控",[-31,19,-24],80,382);
+    label("出料口",at(71,outlet,-40),608,409);
+  } else {
+    project = frame;
+    label("固定卡座",at(98,0,-13),607,244);
+    textAt(`下抽 ${Math.round(sim.travel)} / 151 mm`,53,478,"#e4cdfc","600 16px system-ui");
+  }
+}
+function planScene() {
+  project=([x,y])=>[380+x*2.1,267+y*2.1];
+  ring(99,0,"#665780",1.1);
+  drawRotor(true);
+  sector(17,84,2,outlet-wheelStep/2,outlet+wheelStep/2,"#a28bdd7a","#d1b9f4");
+  sector(21,75,2,outlet-.22,outlet+.22,null,"#96f0d6");
+  poly(arc(15,0),"#8f7bc9","#dac5f1");
+  label("固定罩下方為出口",at(79,outlet),compact?565:584,387);
+  label("開放進料區",at(78,3.8),48,100);
+  textAt("輪格編號隨轉盤移動，遮罩與出口固定",231,502);
+}
+const pixelRatio=Math.min(window.devicePixelRatio || 1,2);
+canvas.width=780*pixelRatio; canvas.height=535*pixelRatio;
+function draw() {
+  ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  ctx.clearRect(0,0,780,535);
+  ctx.fillStyle="#beb1e03c";
+  for(let x=20;x<780;x+=24) for(let y=21;y<535;y+=24) ctx.fillRect(x,y,1.1,1.1);
+  if (view==="iso") isoScene(); else planScene();
+}
+
+let last, accumulator=0;
+function frame(time) {
+  if (last !== undefined) accumulator += Math.min((time-last)/1000,.09);
+  last=time;
+  while (accumulator>=dt) { stepPhysics(); accumulator-=dt; }
+  updateUI();
+  draw();
+  requestAnimationFrame(frame);
+}
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
